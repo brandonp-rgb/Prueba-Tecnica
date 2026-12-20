@@ -1,5 +1,6 @@
 // Valida body, params o query con un esquema de Joi antes de llegar al controller.
 const AppError = require('../utils/AppError');
+const mensajes = require('../validators/mensajes');
 
 const validate = (schemas) => (req, res, next) => {
   const errores = [];
@@ -11,6 +12,8 @@ const validate = (schemas) => (req, res, next) => {
       abortEarly: false, // juntar todos los errores, no solo el primero
       stripUnknown: true, // ignorar campos que no están en el esquema
       convert: true,
+      messages: mensajes,
+      errors: { wrap: { label: false } }, // "monto es obligatorio" en vez de '"monto" es obligatorio'
     });
 
     if (error) {

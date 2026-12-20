@@ -1,6 +1,7 @@
 const app = require('./app');
 const env = require('./config/env');
 const { sequelize } = require('./models');
+const { iniciarJobEstados } = require('./jobs/estados.job');
 
 const iniciar = async () => {
   try {
@@ -14,6 +15,7 @@ const iniciar = async () => {
 
   app.listen(env.port, () => {
     console.log(`API escuchando en http://localhost:${env.port}/api/v1`);
+    iniciarJobEstados();
   });
 };
 

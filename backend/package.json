@@ -7,13 +7,18 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "seed": "node scripts/seed-creditos.js"
   },
   "engines": {
     "node": ">=18"
   },
   "jest": {
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "globalSetup": "./tests/setup/crearBaseDePrueba.js",
+    "setupFiles": [
+      "./tests/setup/env.js"
+    ]
   },
   "dependencies": {
     "cors": "^2.8.6",
