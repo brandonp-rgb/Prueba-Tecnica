@@ -28,7 +28,7 @@ const registrarPago = Joi.object({
 const paginacion = {
   page: Joi.number().integer().min(1).default(1),
   limit: Joi.number().integer().min(1).max(100).default(10),
-  estado: Joi.string().valid(...ESTADOS_CREDITO),
+  estado: Joi.string().valid(...ESTADOS_CREDITO).empty(''), // ?estado= vacío = sin filtro
 };
 
 const historial = Joi.object({

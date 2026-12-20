@@ -1,0 +1,528 @@
+{
+  "info": {
+    "name": "Somos Crédito API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección de la API de créditos. Levanta el backend (npm run dev) y corre las peticiones en orden: 'Crear crédito' guarda el ID en la variable credito_id para las demás."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "credito_id",
+      "value": "1"
+    },
+    {
+      "key": "cliente_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Revisa que la API y la base de datos respondan."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créditos",
+      "item": [
+        {
+          "name": "Crear crédito",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos"
+              ]
+            },
+            "description": "Crea el crédito y genera su plan de pagos (sistema francés). fecha_desembolso es opcional (YYYY-MM-DD, no futura).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": 1,\n  \"monto\": 10000,\n  \"plazo_meses\": 12,\n  \"tasa_anual\": 24\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const credito = pm.response.json().data;",
+                  "pm.collectionVariables.set('credito_id', credito.id);",
+                  "pm.test('Genera el plan de pagos completo', () => pm.expect(credito.plan_pagos).to.have.lengthOf(credito.plazo_meses));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear crédito con desembolso pasado (nace en mora)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos"
+              ]
+            },
+            "description": "Si ya hay cuotas vencidas, el crédito queda en MORA.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": 2,\n  \"monto\": 5000,\n  \"plazo_meses\": 6,\n  \"tasa_anual\": 18,\n  \"fecha_desembolso\": \"2026-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear crédito inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos"
+              ]
+            },
+            "description": "Ejemplo de validación: devuelve 400 con el detalle de cada campo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": 1,\n  \"monto\": 10.555,\n  \"plazo_meses\": 2,\n  \"tasa_anual\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear crédito de cliente inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_id\": 9999,\n  \"monto\": 1000,\n  \"plazo_meses\": 3,\n  \"tasa_anual\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtener crédito",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/creditos/{{credito_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos",
+                "{{credito_id}}"
+              ]
+            },
+            "description": "Crédito con estado, saldo pendiente, días de mora y plan de pagos completo."
+          }
+        },
+        {
+          "name": "Estado de cuenta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/creditos/{{credito_id}}/estado-cuenta",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos",
+                "{{credito_id}}",
+                "estado-cuenta"
+              ]
+            },
+            "description": "Saldo capital, intereses acumulados, cuotas pagadas y vencidas, próxima cuota, monto mínimo y saldo para cancelar."
+          }
+        },
+        {
+          "name": "Listar créditos (dashboard)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/creditos?page=1&limit=10&sort=dias_mora&order=desc&q=&estado=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "dias_mora"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "estado",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Paginado, con filtro por estado, búsqueda por cliente o ID y orden por columna."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagos",
+      "item": [
+        {
+          "name": "Pagar una cuota",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos/{{credito_id}}/pagos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos",
+                "{{credito_id}}",
+                "pagos"
+              ]
+            },
+            "description": "Se aplica a las cuotas pendientes de la más vieja a la más nueva (primero interés, luego capital).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 945.6,\n  \"tipo\": \"CUOTA\",\n  \"idempotency_key\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Abono parcial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos/{{credito_id}}/pagos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos",
+                "{{credito_id}}",
+                "pagos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 300,\n  \"tipo\": \"ABONO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pago repetido (idempotencia)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos/{{credito_id}}/pagos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos",
+                "{{credito_id}}",
+                "pagos"
+              ]
+            },
+            "description": "Córrelo dos veces: la primera responde 201, la segunda 200 con el mismo pago y repetido: true.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 100,\n  \"tipo\": \"ABONO\",\n  \"idempotency_key\": \"demo-pago-repetido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pago mayor a la deuda (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos/{{credito_id}}/pagos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos",
+                "{{credito_id}}",
+                "pagos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 999999,\n  \"tipo\": \"CUOTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancelar crédito",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creditos/{{credito_id}}/pagos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creditos",
+                "{{credito_id}}",
+                "pagos"
+              ]
+            },
+            "description": "El monto debe ser exactamente saldo_para_cancelar del estado de cuenta. Si no coincide, responde 422 diciendo el monto exacto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 0.01,\n  \"tipo\": \"CANCELACION\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Historial de créditos del cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clientes/{{cliente_id}}/creditos?page=1&limit=10&estado=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clientes",
+                "{{cliente_id}}",
+                "creditos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "estado",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Historial con filtro por estado y paginación."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "Resumen de cartera",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reportes/resumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reportes",
+                "resumen"
+              ]
+            },
+            "description": "Métricas, distribución por estado y colocaciones de los últimos 6 meses."
+          }
+        },
+        {
+          "name": "Reporte de mora (punto extra)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reportes/mora",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reportes",
+                "mora"
+              ]
+            },
+            "description": "Créditos en mora agrupados por días de atraso: 1-30, 31-60, 61-90, 90+."
+          }
+        }
+      ]
+    }
+  ]
+}

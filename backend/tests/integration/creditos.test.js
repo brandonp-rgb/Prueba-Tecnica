@@ -187,3 +187,13 @@ describe('Listados y reportes', () => {
     expect(res.body.data.total.creditos).toBeGreaterThan(0);
   });
 });
+
+describe('Filtros vacíos', () => {
+  test('un filtro vacío (?estado=&q=) se trata como "sin filtro"', async () => {
+    const lista = await request(app).get(`${API}/creditos?estado=&q=`);
+    const historial = await request(app).get(`${API}/clientes/1/creditos?estado=`);
+
+    expect(lista.status).toBe(200);
+    expect(historial.status).toBe(200);
+  });
+});
